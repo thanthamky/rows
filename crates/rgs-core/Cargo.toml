@@ -1,0 +1,24 @@
+[package]
+name = "rgs-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+quick-xml.workspace = true
+geo.workspace = true
+geo-types.workspace = true
+geojson.workspace = true
+wkt.workspace = true
+proj4rs.workspace = true
+thiserror.workspace = true
+dashmap.workspace = true
+parking_lot.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+once_cell.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

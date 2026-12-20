@@ -1,0 +1,56 @@
+name: rustgeoserver
+
+services:
+  postgis:
+    image: geonode/postgis:15-3.5-latest
+    container_name: rgs_postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gis}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:${POSTGIS_PORT:-15432}:5432"
+    volumes:
+      - rgs_pgdata:/var/lib/postgresql/data
+      - ./docker/init-postgis.sql:/docker-entrypoint-initdb.d/10-init-postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-gis}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rustgeoserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rustgeoserver:latest
+    container_name: rgs_server
+    restart: unless-stopped
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      GEOSERVER_DATA_DIR: /var/lib/rustgeoserver/data
+      GEOSERVER_CACHE_DIR: /var/lib/rustgeoserver/gwc_cache
+      GEOSERVER_HOST: 0.0.0.0
+      GEOSERVER_PORT: 8080
+      APP_CONTEXT_PATH: ${APP_CONTEXT_PATH:-}
+      PROXY_BASE_URL: ${PROXY_BASE_URL:-}
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-geoserver}
+      I18N_DIR: /opt/rustgeoserver/i18n
+      DEFAULT_LANG: ${DEFAULT_LANG:-en}
+      RUSTGEOSERVER_SEED_SAMPLE_DATA: "true"
+      RUST_LOG: info
+    ports:
+      - "${RUSTGEOSERVER_PORT:-18080}:8080"
+    volumes:
+      - rgs_data:/var/lib/rustgeoserver/data
+      - rgs_gwc:/var/lib/rustgeoserver/gwc_cache
+      - ./i18n:/opt/rustgeoserver/i18n:ro
+
+volumes:
+  rgs_pgdata:
+  rgs_data:
+  rgs_gwc:

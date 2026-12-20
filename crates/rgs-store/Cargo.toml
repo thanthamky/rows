@@ -1,0 +1,33 @@
+[package]
+name = "rgs-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgs-core.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+quick-xml.workspace = true
+geo.workspace = true
+geo-types.workspace = true
+geojson.workspace = true
+wkt.workspace = true
+rstar.workspace = true
+shapefile.workspace = true
+tiff.workspace = true
+image.workspace = true
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json"] }
+rusqlite.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+dashmap.workspace = true
+parking_lot.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+bytes.workspace = true
+tempfile.workspace = true
+url.workspace = true

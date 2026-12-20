@@ -1,0 +1,28 @@
+[package]
+name = "rgs-ogcapi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgs-core.workspace = true
+rgs-security.workspace = true
+rgs-store.workspace = true
+rgs-style.workspace = true
+rgs-ows.workspace = true
+rgs-gwc.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+quick-xml.workspace = true
+csv.workspace = true
+geo-types.workspace = true
+geojson.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+http.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+percent-encoding.workspace = true

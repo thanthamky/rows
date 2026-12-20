@@ -1,0 +1,9 @@
+target
+.toolchain
+reference
+data_runtime
+cache_runtime
+tmp_test
+.git
+*.log
+.env

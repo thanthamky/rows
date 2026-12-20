@@ -1,0 +1,14 @@
+/target
+/.toolchain
+/reference
+/data_runtime
+/cache_runtime
+/tmp_test
+*.log
+.env
+.rgs_*
+.session_secret
+.sessions/
+.seed.lock
+.seed.done
+audit_history.json

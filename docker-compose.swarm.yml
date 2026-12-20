@@ -1,0 +1,67 @@
+name: rustgeoserver-swarm
+
+services:
+  rustgeoserver_node:
+    image: rustgeoserver:latest
+    restart: unless-stopped
+    environment:
+      GEOSERVER_DATA_DIR: /var/lib/rustgeoserver/data
+      GEOSERVER_CACHE_DIR: /var/lib/rustgeoserver/gwc_cache
+      GEOSERVER_HOST: 0.0.0.0
+      GEOSERVER_PORT: 8080
+      APP_CONTEXT_PATH: ${APP_CONTEXT_PATH:-}
+      PROXY_BASE_URL: ${PROXY_BASE_URL:-}
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-geoserver}
+      I18N_DIR: /opt/rustgeoserver/i18n
+      DEFAULT_LANG: ${DEFAULT_LANG:-en}
+      RGS_CLUSTER_SYNC_MS: ${RGS_CLUSTER_SYNC_MS:-1000}
+      RUSTGEOSERVER_SEED_SAMPLE_DATA: "true"
+      RUST_LOG: ${RUST_LOG:-warn}
+    volumes:
+      - rgs_shared_data:/var/lib/rustgeoserver/data
+      - rgs_shared_gwc:/var/lib/rustgeoserver/gwc_cache
+      - ./i18n:/opt/rustgeoserver/i18n:ro
+    networks:
+      - rgs_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    deploy:
+      replicas: ${RGS_REPLICAS:-3}
+      restart_policy:
+        condition: on-failure
+
+  nginx_lb:
+    image: nginx:alpine
+    container_name: rgs_lb
+    restart: unless-stopped
+    depends_on:
+      - rustgeoserver_node
+    ports:
+      - "127.0.0.1:${LB_PORT:-19180}:80"
+    volumes:
+      - ./docker/nginx-lb.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - rgs_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/lb-healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  rgs_shared_data:
+    external: true
+    name: ${RGS_DATA_VOLUME:-rustgeoserver_rgs_data}
+  rgs_shared_gwc:
+    external: true
+    name: ${RGS_GWC_VOLUME:-rustgeoserver_rgs_gwc}
+
+networks:
+  rgs_net:
+    external: true
+    name: rustgeoserver_default

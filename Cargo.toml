@@ -1,0 +1,92 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rgs-core",
+    "crates/rgs-security",
+    "crates/rgs-store",
+    "crates/rgs-style",
+    "crates/rgs-ows",
+    "crates/rgs-gwc",
+    "crates/rgs-ogcapi",
+    "crates/rgs-rest",
+    "crates/rgs-web",
+    "crates/rgs-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+
+[workspace.dependencies]
+rgs-core = { path = "crates/rgs-core" }
+rgs-security = { path = "crates/rgs-security" }
+rgs-store = { path = "crates/rgs-store" }
+rgs-style = { path = "crates/rgs-style" }
+rgs-ows = { path = "crates/rgs-ows" }
+rgs-gwc = { path = "crates/rgs-gwc" }
+rgs-ogcapi = { path = "crates/rgs-ogcapi" }
+rgs-rest = { path = "crates/rgs-rest" }
+rgs-web = { path = "crates/rgs-web" }
+
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["multipart", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-gzip", "limit", "timeout", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+quick-xml = "0.37"
+csv = "1"
+
+geo = "0.29"
+geo-types = "0.7"
+geojson = "0.24"
+wkt = "0.11"
+rstar = "0.12"
+shapefile = "0.6"
+proj4rs = "0.1"
+
+tiff = "0.9"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tiff"] }
+tiny-skia = "0.11"
+resvg = "0.44"
+ab_glyph = "0.2"
+
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+sha2 = "0.10"
+hmac = "0.12"
+argon2 = "0.5"
+base64 = "0.22"
+rand = "0.8"
+subtle = "2"
+hex = "0.4"
+unicode-normalization = "0.1"
+percent-encoding = "2"
+
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+dashmap = "6"
+parking_lot = "0.12"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+once_cell = "1"
+async-trait = "0.1"
+sysinfo = "0.33"
+bytes = "1"
+mime_guess = "2"
+tempfile = "3"
+url = "2"
+http = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

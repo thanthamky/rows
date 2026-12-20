@@ -1,0 +1,29 @@
+[package]
+name = "rgs-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgs-core.workspace = true
+rgs-security.workspace = true
+rgs-store.workspace = true
+rgs-style.workspace = true
+rgs-ows.workspace = true
+rgs-gwc.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+http.workspace = true
+sysinfo.workspace = true
+percent-encoding.workspace = true
+zip.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tempfile.workspace = true
+parking_lot.workspace = true
+base64.workspace = true
