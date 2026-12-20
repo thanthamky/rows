@@ -57,7 +57,38 @@ Stop paying for gigabytes of idle JVM memory just to serve your organization's m
 
 ---
 
-## Quick Start (30 Seconds)
+## Rapid Deploy with Docker
+
+### 1. Single Container — Zero Clone *(Fastest)*
+
+> Uses `ghcr.io/thanthamky/rows:latest` *(once published & set to Public on GHCR; or replace with your Docker Hub image).*
+
+```bash
+docker run -d \
+  --name rows \
+  --restart unless-stopped \
+  -p 18080:8080 \
+  -v rows_data:/var/lib/rustgeoserver/data \
+  -v rows_gwc:/var/lib/rustgeoserver/gwc_cache \
+  -e GEOSERVER_ADMIN_USER=admin \
+  -e GEOSERVER_ADMIN_PASSWORD=change-me \
+  ghcr.io/thanthamky/rows:latest
+```
+
+### 2. Mount Your Existing GeoServer `data_dir`
+
+```bash
+docker run -d \
+  --name rows \
+  --restart unless-stopped \
+  -p 18080:8080 \
+  -v /path/to/geoserver/data_dir:/var/lib/rustgeoserver/data \
+  -v rows_gwc:/var/lib/rustgeoserver/gwc_cache \
+  -e RUSTGEOSERVER_SEED_SAMPLE_DATA=false \
+  ghcr.io/thanthamky/rows:latest
+```
+
+### 3. Build & Run Full Stack (ROWS + PostGIS)
 
 ```bash
 git clone https://github.com/thanthamky/rows.git
@@ -65,13 +96,20 @@ cd rows
 docker compose up -d --build
 ```
 
+### Verify Deployment
+
+```bash
+curl -sf http://localhost:18080/healthz
+# {"status":"ok","service":"rustgeoserver","instance":"...","catalog_rev":...}
+```
+
 | Service | URL | Notes |
 | --- | --- | --- |
-| **ROWS Web Portal** | `http://localhost:18080/web/` | Default login: `admin` / `geoserver` |
+| **ROWS Web Portal** | `http://localhost:18080/web/` | Default login: `admin` / `geoserver` (or your `GEOSERVER_ADMIN_PASSWORD`) |
 | **Quick Publish** | `http://localhost:18080/web/upload` | Multi-file drag & drop uploader |
 | **OGC API Hub** | `http://localhost:18080/ogc` | Interactive HTML + OpenAPI 3.0 |
 | **Health & Metrics** | `http://localhost:18080/healthz` · `/metrics` | JSON health + Prometheus scrape |
-| **PostGIS** | `127.0.0.1:15432` | Pre-seeded `cities`, `parcels`, `roads` |
+| **PostGIS** *(Compose)* | `127.0.0.1:15432` | Pre-seeded `cities`, `parcels`, `roads` |
 
 > Default host ports (`18080`, `19080`, `19180`, `15432`) avoid colliding with existing `8080` / `5432` GeoServer or PostgreSQL services.
 
