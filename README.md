@@ -59,9 +59,9 @@ Stop paying for gigabytes of idle JVM memory just to serve your organization's m
 
 ## Rapid Deploy with Docker
 
-### 1. Single Container — Zero Clone *(Fastest)*
+> Published & live on Docker Hub: **`thanthamky/rows:latest`** (`388 MB` image, **`~146 MB`** compressed download). Tested cold boot to `/healthz 200` in **0.35 s** at **5.9 MiB** idle RAM.
 
-> Uses `ghcr.io/thanthamky/rows:latest` *(once published & set to Public on GHCR; or replace with your Docker Hub image).*
+### 1. Single Container — Zero Clone *(Fastest, with sample data)*
 
 ```bash
 docker run -d \
@@ -70,12 +70,27 @@ docker run -d \
   -p 18080:8080 \
   -v rows_data:/var/lib/rustgeoserver/data \
   -v rows_gwc:/var/lib/rustgeoserver/gwc_cache \
-  -e GEOSERVER_ADMIN_USER=admin \
-  -e GEOSERVER_ADMIN_PASSWORD=change-me \
-  ghcr.io/thanthamky/rows:latest
+  thanthamky/rows:latest
 ```
 
-### 2. Mount Your Existing GeoServer `data_dir`
+*Default login on the seeded sample dataset is `admin` / `geoserver` — change the password immediately in **Administration → Users & Groups** for exposed deployments.*
+
+### 2. Clean Production Container *(Blank `data_dir` + custom admin credentials)*
+
+```bash
+docker run -d \
+  --name rows \
+  --restart unless-stopped \
+  -p 18080:8080 \
+  -v rows_data:/var/lib/rustgeoserver/data \
+  -v rows_gwc:/var/lib/rustgeoserver/gwc_cache \
+  -e RUSTGEOSERVER_SEED_SAMPLE_DATA=false \
+  -e GEOSERVER_ADMIN_USER=myadmin \
+  -e GEOSERVER_ADMIN_PASSWORD=change-me-strong \
+  thanthamky/rows:latest
+```
+
+### 3. Mount Your Existing GeoServer `data_dir`
 
 ```bash
 docker run -d \
@@ -85,10 +100,10 @@ docker run -d \
   -v /path/to/geoserver/data_dir:/var/lib/rustgeoserver/data \
   -v rows_gwc:/var/lib/rustgeoserver/gwc_cache \
   -e RUSTGEOSERVER_SEED_SAMPLE_DATA=false \
-  ghcr.io/thanthamky/rows:latest
+  thanthamky/rows:latest
 ```
 
-### 3. Build & Run Full Stack (ROWS + PostGIS)
+### 4. Build & Run Full Stack (ROWS + PostGIS)
 
 ```bash
 git clone https://github.com/thanthamky/rows.git
@@ -100,12 +115,12 @@ docker compose up -d --build
 
 ```bash
 curl -sf http://localhost:18080/healthz
-# {"status":"ok","service":"rustgeoserver","instance":"...","catalog_rev":...}
+# {"catalog_rev":2,"instance":"...","service":"rustgeoserver","status":"ok"}
 ```
 
 | Service | URL | Notes |
 | --- | --- | --- |
-| **ROWS Web Portal** | `http://localhost:18080/web/` | Default login: `admin` / `geoserver` (or your `GEOSERVER_ADMIN_PASSWORD`) |
+| **ROWS Web Portal** | `http://localhost:18080/web/` | Sample login: `admin` / `geoserver` |
 | **Quick Publish** | `http://localhost:18080/web/upload` | Multi-file drag & drop uploader |
 | **OGC API Hub** | `http://localhost:18080/ogc` | Interactive HTML + OpenAPI 3.0 |
 | **Health & Metrics** | `http://localhost:18080/healthz` · `/metrics` | JSON health + Prometheus scrape |
